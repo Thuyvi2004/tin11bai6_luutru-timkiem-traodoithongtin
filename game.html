@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Rắn Săn Mồi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
@@ -17,11 +17,39 @@
             box-sizing: border-box;
         }
 
+        html,
+        body {
+            overscroll-behavior: none;
+            overscroll-behavior-y: none;
+            margin: 0;
+        }
+
         body {
             font-family: 'Be Vietnam Pro', sans-serif;
             background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 40%, #fce4ec 100%);
             min-height: 100vh;
-            margin: 0;
+            min-height: 100dvh;
+        }
+
+        html.gameplay-locked,
+        body.gameplay-locked {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+        }
+
+        #gameWrap,
+        #gameCanvas,
+        .dpad-btn {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         #gameCanvas {
@@ -29,6 +57,68 @@
             background: #d4edda;
             border-radius: 12px;
             image-rendering: pixelated;
+        }
+
+        button,
+        .speed-opt,
+        .device-opt,
+        .hand-opt,
+        .btn-ans,
+        .action-btn,
+        .ctrl-btn {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dpad-btn {
+            -webkit-tap-highlight-color: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid #f472b6;
+            color: #b0003a;
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow: 0 3px 10px rgba(236, 64, 122, 0.18);
+            transition: transform 0.08s ease, background-color 0.08s ease;
+            cursor: pointer;
+        }
+
+        .dpad-btn:active {
+            transform: scale(0.92);
+            background: #fce4ec;
+        }
+
+        .ctrl-btn {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #f48fb1;
+            color: #ad1457;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(236, 64, 122, 0.12);
+            transition: all 0.15s ease;
+        }
+
+        .ctrl-btn:hover {
+            background: #fff0f5;
+            border-color: #ec407a;
+        }
+
+        .ctrl-btn.active {
+            background: linear-gradient(135deg, #ec407a, #f06292);
+            color: white;
+            border-color: #ec407a;
         }
 
         .glass {
@@ -99,12 +189,14 @@
             transition: width 1s linear, background-color .3s ease;
         }
 
-        .speed-opt {
+        .speed-opt,
+        .device-opt,
+        .hand-opt {
             cursor: pointer;
             transition: all .15s;
             border: 2px solid #f8bbd0;
             border-radius: 10px;
-            padding: 7px 0;
+            padding: 6px 6px;
             background: white;
             font-family: 'Be Vietnam Pro', sans-serif;
             font-size: 13px;
@@ -114,7 +206,9 @@
             text-align: center;
         }
 
-        .speed-opt.selected {
+        .speed-opt.selected,
+        .device-opt.selected,
+        .hand-opt.selected {
             border-color: #ec407a;
             background: linear-gradient(135deg, #fce4ec, #fff8f9);
             color: #b0003a;
@@ -158,8 +252,19 @@
             background: rgba(255, 240, 245, 0.97);
         }
 
-        #retryLoadBtn {
+        #loadStatusWrap,
+        #retryLoadBtn,
+        #handSelectWrap,
+        #mobileDpadRow,
+        #controlsHintMobile,
+        #pauseBtn,
+        #handToggleBtn,
+        #dpadToggleBtn {
             display: none;
+        }
+
+        .quiz-card {
+            touch-action: pan-y;
         }
 
         #nameError {
@@ -200,8 +305,10 @@
             padding: 14px 18px;
             max-width: 860px;
             width: 100%;
-            max-height: 98vh;
+            max-height: 96dvh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 30px rgba(236, 64, 122, 0.2);
             border: 2px solid #fbcfe8;
             text-align: left;
@@ -417,41 +524,41 @@
     </style>
 </head>
 
-<body class="flex flex-col items-center justify-start py-2.5 px-2 gap-2">
+<body class="flex flex-col items-center justify-start py-1.5 sm:py-2 px-2 gap-1.5">
 
     <!-- TOP BAR & STATS -->
-    <div id="headerWrap" class="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap justify-center">
-            <h1 class="text-2xl font-black game-title">
+    <div id="headerWrap" class="w-full flex flex-col sm:flex-row sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap justify-center min-w-0">
+            <h1 class="text-lg sm:text-xl font-black game-title whitespace-nowrap">
                 🐍 Rắn Săn Mồi
             </h1>
             <span id="playerBadge"
-                class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-white/85 text-gray-700 border border-pink-200"></span>
+                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-white/85 text-gray-700 border border-pink-200 max-w-[140px] sm:max-w-[180px] truncate"></span>
             <span id="speedBadge"
-                class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-pink-50 text-pink-700 border border-pink-200"></span>
+                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-pink-50 text-pink-700 border border-pink-200 whitespace-nowrap"></span>
         </div>
 
-        <div class="glass rounded-2xl px-4 py-1.5 flex items-center gap-4 flex-wrap justify-center">
-            <div class="flex items-center gap-1.5">
+        <div class="glass rounded-2xl px-2.5 sm:px-3.5 py-1 flex items-center gap-2.5 sm:gap-3.5 flex-wrap sm:flex-nowrap justify-center whitespace-nowrap">
+            <div class="flex items-center gap-1">
                 <span>🏆</span>
-                <span class="font-bold text-gray-700 text-sm">Điểm: <span id="scoreDisplay"
-                        class="text-pink-600 text-base">0</span></span>
+                <span class="font-bold text-gray-700 text-xs sm:text-sm">Điểm: <span id="scoreDisplay"
+                        class="text-pink-600 text-sm sm:text-base">0</span></span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1">
                 <span>📝</span>
-                <span class="font-bold text-gray-700 text-sm">Câu: <span id="answeredDisplay"
+                <span class="font-bold text-gray-700 text-xs sm:text-sm">Câu: <span id="answeredDisplay"
                         class="text-pink-600">0</span>/<span id="totalQDisplay">0</span></span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1">
                 <span>✅</span>
-                <span class="font-bold text-gray-700 text-sm">Đúng: <span id="correctDisplay"
+                <span class="font-bold text-gray-700 text-xs sm:text-sm">Đúng: <span id="correctDisplay"
                         class="text-green-600">0</span></span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1">
                 <span>⏱</span>
-                <span id="timerDisplay" class="font-bold text-gray-700 text-sm mono">00:00</span>
+                <span id="timerDisplay" class="font-bold text-gray-700 text-xs sm:text-sm mono">00:00</span>
             </div>
-            <div class="flex items-center gap-1.5 w-20 sm:w-28">
+            <div class="hidden sm:flex items-center gap-1.5 w-20 lg:w-24">
                 <div class="flex-1 bg-pink-100 rounded-full h-2.5 overflow-hidden">
                     <div id="progressBar" class="progbar-fill h-2.5 rounded-full"></div>
                 </div>
@@ -460,53 +567,72 @@
     </div>
 
     <!-- GAME AREA -->
-    <div id="gameWrap" class="relative glass rounded-2xl p-2.5">
+    <div id="gameWrap" class="relative glass rounded-2xl p-1.5 sm:p-2">
         <canvas id="gameCanvas" width="840" height="540"></canvas>
 
         <!-- NAME INPUT SCREEN -->
-        <div id="nameScreen" class="absolute inset-0 flex flex-col items-center justify-center rounded-2xl gap-3 px-4">
-            <div class="text-5xl sm:text-6xl pulse-glow">🐍</div>
-            <h2 class="text-2xl font-black text-pink-700">Rắn Săn Mồi</h2>
+        <div id="nameScreen" class="absolute inset-0 flex flex-col items-center rounded-2xl px-3 sm:px-4 py-2 overflow-y-auto overscroll-contain">
+            <div class="my-auto flex flex-col items-center gap-1.5 sm:gap-2 w-full max-w-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-3xl sm:text-4xl pulse-glow rounded-full">🐍</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-pink-700">Rắn Săn Mồi</h2>
+                </div>
 
-            <div id="loadStatusWrap" class="flex items-center gap-2 flex-wrap justify-center" style="display: none;">
-                <p id="loadStatus" class="text-xs font-semibold text-pink-500"></p>
-                <button id="retryLoadBtn" onclick="location.reload()"
-                    class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50"
-                    style="display: none;">
-                    🔄 Thử lại
+                <div id="loadStatusWrap" class="flex items-center gap-2 flex-wrap justify-center">
+                    <p id="loadStatus" class="text-xs font-semibold text-pink-500"></p>
+                    <button id="retryLoadBtn" onclick="location.reload()"
+                        class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50">
+                        🔄 Thử lại
+                    </button>
+                </div>
+
+                <div class="w-full">
+                    <label class="text-xs sm:text-sm font-bold text-gray-700 mb-0.5 block">
+                        Họ và tên - Lớp <span class="text-rose-500">*</span>
+                    </label>
+                    <input id="playerNameInput" type="text" maxlength="60" placeholder="Ví dụ: Nguyễn Văn A - 11A1"
+                        class="w-full border-2 border-pink-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:border-pink-500 bg-white shadow-sm"
+                        oninput="validateNameInput()" onkeydown="if(event.key==='Enter') confirmName()" />
+                    <p id="nameError" class="text-red-500 text-xs mt-1 font-semibold">
+                        ⚠️ Nhập "Họ và tên - Lớp" trước khi bắt đầu chơi!
+                    </p>
+                </div>
+
+                <div class="w-full">
+                    <label class="text-xs sm:text-sm font-bold text-gray-700 mb-1 block">Thiết bị bạn dùng</label>
+                    <div class="flex gap-2">
+                        <button type="button" class="device-opt" id="dev-mobile" onclick="selectDevice('mobile',this)">📱 Điện thoại</button>
+                        <button type="button" class="device-opt" id="dev-desktop" onclick="selectDevice('desktop',this)">💻 Máy tính</button>
+                    </div>
+                </div>
+
+                <div id="handSelectWrap" class="w-full">
+                    <label class="text-xs sm:text-sm font-bold text-gray-700 mb-1 block">Bạn thuận tay nào?</label>
+                    <div class="flex gap-2">
+                        <button type="button" class="hand-opt" id="hand-left" onclick="selectHand('left',this)">🤚 Tay trái</button>
+                        <button type="button" class="hand-opt selected" id="hand-right" onclick="selectHand('right',this)">✋ Tay phải</button>
+                    </div>
+                </div>
+
+                <div class="w-full">
+                    <label class="text-xs sm:text-sm font-bold text-gray-700 mb-1 block">Tốc độ</label>
+                    <div class="flex gap-2">
+                        <button type="button" class="speed-opt" id="spd-slow" onclick="selectSpeed('slow',this)">🐢 Chậm</button>
+                        <button type="button" class="speed-opt selected" id="spd-normal" onclick="selectSpeed('normal',this)">🐍
+                            Vừa</button>
+                        <button type="button" class="speed-opt" id="spd-fast" onclick="selectSpeed('fast',this)">⚡ Nhanh</button>
+                    </div>
+                </div>
+
+                <button id="startBtn" onclick="confirmName()" disabled
+                    class="pulse-glow bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold px-8 sm:px-10 py-2 rounded-2xl text-sm sm:text-base shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all mt-0.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                    ▶ Bắt Đầu Chơi
                 </button>
             </div>
-
-            <div class="w-full max-w-sm">
-                <label class="text-sm font-bold text-gray-700 mb-1 block">
-                    Họ và tên - Lớp <span class="text-rose-500">*</span>
-                </label>
-                <input id="playerNameInput" type="text" maxlength="60" placeholder="Ví dụ: Nguyễn Văn A - 11A1"
-                    class="w-full border-2 border-pink-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-pink-500 bg-white shadow-sm"
-                    oninput="validateNameInput()" onkeydown="if(event.key==='Enter') confirmName()" />
-                <p id="nameError" class="text-red-500 text-xs mt-1.5 font-semibold">
-                    ⚠️ Nhập "Họ và tên - Lớp" trước khi bắt đầu chơi!
-                </p>
-            </div>
-
-            <div class="w-full max-w-sm">
-                <label class="text-sm font-bold text-gray-700 mb-1.5 block">Tốc độ</label>
-                <div class="flex gap-2">
-                    <button class="speed-opt" id="spd-slow" onclick="selectSpeed('slow',this)">🐢 Chậm</button>
-                    <button class="speed-opt selected" id="spd-normal" onclick="selectSpeed('normal',this)">🐍
-                        Vừa</button>
-                    <button class="speed-opt" id="spd-fast" onclick="selectSpeed('fast',this)">⚡ Nhanh</button>
-                </div>
-            </div>
-
-            <button id="startBtn" onclick="confirmName()" disabled
-                class="pulse-glow bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold px-10 py-3 rounded-2xl text-base shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all mt-1 disabled:opacity-50 disabled:cursor-not-allowed">
-                ▶ Bắt Đầu Chơi
-            </button>
         </div>
 
         <!-- GAME OVER SCREEN -->
-        <div id="gameOverScreen" class="absolute inset-0 flex-col items-center justify-center rounded-2xl gap-2.5 px-4">
+        <div id="gameOverScreen" class="absolute inset-0 flex-col items-center justify-center rounded-2xl gap-2.5 px-4 overflow-y-auto">
             <div class="text-5xl">💀</div>
             <h2 class="text-2xl font-black text-red-600">Game Over!</h2>
             <p id="overPlayerInfo" class="text-base font-bold text-gray-800"></p>
@@ -541,7 +667,7 @@
         </div>
 
         <!-- FINISH / WIN SCREEN -->
-        <div id="winScreen" class="absolute inset-0 flex-col items-center justify-center rounded-2xl gap-2.5 px-4">
+        <div id="winScreen" class="absolute inset-0 flex-col items-center justify-center rounded-2xl gap-2.5 px-4 overflow-y-auto">
             <div class="text-5xl">🎉</div>
             <h2 id="winTitle" class="text-2xl font-black text-green-700">Hoàn Thành!</h2>
             <p id="winPlayerInfo" class="text-base font-bold text-gray-800"></p>
@@ -578,14 +704,40 @@
         </div>
     </div>
 
-    <div class="text-xs text-pink-700 text-center opacity-75">
-        ⌨️ W A S D / Mũi tên / Vuốt màn hình điều khiển &nbsp;·&nbsp; P tạm dừng &nbsp;·&nbsp; Ăn mồi & trả lời đúng
-        +50đ
+    <!-- OPTIONAL ON-SCREEN D-PAD FOR MOBILE / TOUCH (CĂN TRÁI / PHẢI THEO TAY THUẬN) -->
+    <div id="mobileDpadRow" class="w-full flex items-center justify-end px-1 select-none" data-no-swipe="1">
+        <div id="mobileDpad" class="flex flex-col items-center gap-1 select-none" data-no-swipe="1">
+            <button type="button" id="dpadUp" class="dpad-btn" aria-label="Đi lên">▲</button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="dpadLeft" class="dpad-btn" aria-label="Sang trái">◀</button>
+                <button type="button" id="dpadDown" class="dpad-btn" aria-label="Đi xuống">▼</button>
+                <button type="button" id="dpadRight" class="dpad-btn" aria-label="Sang phải">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLS BAR -->
+    <div id="controlsBar" class="w-full max-w-4xl flex items-center justify-center gap-2 flex-wrap px-2">
+        <span id="controlsHintDesktop" class="text-xs text-pink-700 opacity-75">
+            ⌨️ W A S D / Mũi tên · P tạm dừng · Ăn mồi &amp; trả lời đúng +50đ
+        </span>
+        <span id="controlsHintMobile" class="text-xs text-pink-700 font-medium opacity-85">
+            👆 Vuốt hoặc bấm phím ảo để lái rắn · Đúng +50đ
+        </span>
+        <button type="button" id="pauseBtn" onclick="togglePause()" class="ctrl-btn" data-no-swipe="1">
+            ⏸ Tạm dừng
+        </button>
+        <button type="button" id="handToggleBtn" onclick="toggleHand()" class="ctrl-btn" data-no-swipe="1">
+            ✋ Tay phải
+        </button>
+        <button type="button" id="dpadToggleBtn" onclick="toggleDpad()" class="ctrl-btn" data-no-swipe="1">
+            🎮 Phím ảo
+        </button>
     </div>
 
     <!-- QUIZ POPUP (A, B, C, D - KHÔNG GIỚI HẠN THỜI GIAN) -->
-    <div id="popupBg" class="fixed inset-0 z-40 items-center justify-center">
-        <div class="glass rounded-2xl p-5 max-w-xl w-full mx-3 shadow-2xl">
+    <div id="popupBg" class="fixed inset-0 z-40 items-center justify-center p-2 sm:p-4">
+        <div class="glass quiz-card rounded-2xl p-4 sm:p-5 max-w-xl w-full shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain">
             <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-pink-100">
                 <div class="text-2xl" id="quizIcon">🍊</div>
                 <div>
@@ -663,10 +815,13 @@
         // ── STATE ────────────────────────────────────────────────
         let QUIZ_DATA = [];
         let questionQueue = [];
-        let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+        let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, dirQueue = [];
         let fruit = null, bombs = [];
         let score = 0, correctCount = 0, answeredCount = 0;
         let gameRunning = false, paused = false;
+        let selectedDevice = 'desktop';
+        let selectedHand = 'right';
+        let dpadVisible = false;
         let gameInterval = null;
         let gameSpeed = SPEED_MAP.normal;
         let playerName = '';
@@ -686,6 +841,76 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
+        function hasTouchSupport() {
+            return ('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+        }
+
+        function detectDefaultDevice() {
+            const vw = document.documentElement.clientWidth || window.innerWidth;
+            return (vw < 768 || (hasTouchSupport() && vw <= 1024)) ? 'mobile' : 'desktop';
+        }
+
+        function isGameplayActive() {
+            if (!gameRunning) return false;
+            const nameScreen = document.getElementById('nameScreen');
+            const popupBg = document.getElementById('popupBg');
+            const resultScreen = document.getElementById('resultScreen');
+            if (nameScreen && getComputedStyle(nameScreen).display !== 'none') return false;
+            if (popupBg && getComputedStyle(popupBg).display !== 'none') return false;
+            if (resultScreen && getComputedStyle(resultScreen).display !== 'none') return false;
+            return true;
+        }
+
+        function syncBodyTouchLock() {
+            const active = isGameplayActive();
+            const lockViewport = active && (selectedDevice === 'mobile' || hasTouchSupport());
+            document.documentElement.classList.toggle('gameplay-locked', lockViewport);
+            document.body.classList.toggle('gameplay-locked', lockViewport);
+            if (lockViewport) {
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function updateControlsUI() {
+            const pauseBtn = document.getElementById('pauseBtn');
+            const handToggleBtn = document.getElementById('handToggleBtn');
+            const dpadToggleBtn = document.getElementById('dpadToggleBtn');
+            const dpadRow = document.getElementById('mobileDpadRow');
+            const handWrap = document.getElementById('handSelectWrap');
+            const hintDesktop = document.getElementById('controlsHintDesktop');
+            const hintMobile = document.getElementById('controlsHintMobile');
+            const showPlayCtrls = gameRunning;
+            const isMobileMode = (selectedDevice === 'mobile');
+
+            if (handWrap) {
+                handWrap.style.display = isMobileMode ? 'block' : 'none';
+            }
+            if (hintDesktop) {
+                hintDesktop.style.display = isMobileMode ? 'none' : 'inline';
+            }
+            if (hintMobile) {
+                hintMobile.style.display = isMobileMode ? 'inline' : 'none';
+            }
+            if (pauseBtn) {
+                pauseBtn.style.display = showPlayCtrls ? 'inline-flex' : 'none';
+                pauseBtn.textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+                pauseBtn.classList.toggle('active', paused);
+            }
+            if (handToggleBtn) {
+                handToggleBtn.style.display = (showPlayCtrls && isMobileMode && dpadVisible) ? 'inline-flex' : 'none';
+                handToggleBtn.textContent = (selectedHand === 'left') ? '🤚 Tay trái' : '✋ Tay phải';
+            }
+            if (dpadToggleBtn) {
+                dpadToggleBtn.style.display = (showPlayCtrls && isMobileMode) ? 'inline-flex' : 'none';
+                dpadToggleBtn.classList.toggle('active', dpadVisible);
+                dpadToggleBtn.textContent = dpadVisible ? '🎮 Ẩn phím' : '🎮 Phím ảo';
+            }
+            if (dpadRow) {
+                dpadRow.style.display = (showPlayCtrls && isMobileMode && dpadVisible) ? 'flex' : 'none';
+                dpadRow.style.justifyContent = (selectedHand === 'left') ? 'flex-start' : 'flex-end';
+            }
+        }
+
         // ── VALIDATE NAME INPUT ─────────────────────────────────
         function validateNameInput() {
             const input = document.getElementById('playerNameInput');
@@ -701,14 +926,28 @@
             }
         }
 
-        // ── RESPONSIVE RECTANGULAR CANVAS ───────────────────────
+        // ── RESPONSIVE RECTANGULAR CANVAS (FIT 100% VIEWPORT) ──
+        function measureOuterHeight(el) {
+            if (!el || getComputedStyle(el).display === 'none') return 0;
+            if (typeof el.getBoundingClientRect === 'function') {
+                const h = el.getBoundingClientRect().height;
+                if (h > 0) return h;
+            }
+            return el.offsetHeight || 0;
+        }
+
         function resizeCanvas() {
-            const vw = window.innerWidth;
+            // Không thu nhỏ bàn chơi khi bàn phím ảo điện thoại bật lên lúc nhập tên
+            if (!gameRunning && document.activeElement && document.activeElement.tagName === 'INPUT') {
+                return;
+            }
+
+            const vw = document.documentElement.clientWidth || window.innerWidth;
             const vh = window.innerHeight;
-            const isMobile = vw < 768;
+            const isNarrow = vw < 768;
 
             if (!gameRunning) {
-                if (isMobile) {
+                if (isNarrow) {
                     COLS = 16;
                     ROWS = 18;
                 } else {
@@ -717,20 +956,76 @@
                 }
             }
 
-            const maxW = isMobile ? (vw - 28) : Math.min(vw - 44, 1180);
-            const maxH = isMobile ? (vh - 180) : Math.min(vh - 135, 720);
+            const headerEl = document.getElementById('headerWrap');
+            const wrapEl = document.getElementById('gameWrap');
+            const controlsBar = document.getElementById('controlsBar');
+            const dpadRow = document.getElementById('mobileDpadRow');
+
+            if (headerEl) {
+                headerEl.style.maxWidth = isNarrow ? '' : Math.min(vw - 24, 1160) + 'px';
+            }
+
+            const bodyStyle = getComputedStyle(document.body);
+            const bodyPadY = ((parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0)) || (isNarrow ? 12 : 16);
+            const bodyPadX = ((parseFloat(bodyStyle.paddingLeft) || 0) + (parseFloat(bodyStyle.paddingRight) || 0)) || 16;
+            const rowGap = parseFloat(bodyStyle.rowGap || bodyStyle.gap) || 6;
+
+            const wrapStyle = wrapEl ? getComputedStyle(wrapEl) : null;
+            const wrapChromeY = wrapStyle
+                ? (((parseFloat(wrapStyle.paddingTop) || 0) + (parseFloat(wrapStyle.paddingBottom) || 0)
+                    + (parseFloat(wrapStyle.borderTopWidth) || 0) + (parseFloat(wrapStyle.borderBottomWidth) || 0)) || (isNarrow ? 16 : 20))
+                : (isNarrow ? 16 : 20);
+            const wrapChromeX = wrapStyle
+                ? (((parseFloat(wrapStyle.paddingLeft) || 0) + (parseFloat(wrapStyle.paddingRight) || 0)
+                    + (parseFloat(wrapStyle.borderLeftWidth) || 0) + (parseFloat(wrapStyle.borderRightWidth) || 0)) || (isNarrow ? 16 : 20))
+                : (isNarrow ? 16 : 20);
+
+            const dpadShown = dpadRow && getComputedStyle(dpadRow).display !== 'none';
+            const headerH = measureOuterHeight(headerEl) || (isNarrow ? 72 : 46);
+            const controlsH = measureOuterHeight(controlsBar) || 28;
+            const dpadH = dpadShown ? (measureOuterHeight(dpadRow) || 94) : 0;
+            const visibleItems = 3 + (dpadShown ? 1 : 0);
+            const gapsH = (visibleItems - 1) * rowGap;
+            const safetyY = 10;
+
+            const availW = Math.max(200, vw - bodyPadX - wrapChromeX - 8);
+            const maxW = isNarrow ? availW : Math.min(availW, 1140);
+            const availH = Math.max(160, vh - bodyPadY - headerH - wrapChromeY - dpadH - controlsH - gapsH - safetyY);
+            const maxH = isNarrow ? availH : Math.min(availH, 720);
 
             const cellW = Math.floor(maxW / COLS);
             const cellH = Math.floor(maxH / ROWS);
-            CELL = Math.max(18, Math.min(cellW, cellH, 42));
+            const minCell = isNarrow ? 12 : 14;
+            CELL = Math.max(minCell, Math.min(cellW, cellH, 42));
 
             canvas.width = COLS * CELL;
             canvas.height = ROWS * CELL;
 
-            document.getElementById('headerWrap').style.maxWidth = (canvas.width + 20) + 'px';
+            if (dpadRow) {
+                dpadRow.style.maxWidth = (canvas.width + wrapChromeX) + 'px';
+            }
+
+            if (headerEl && !isNarrow) {
+                headerEl.style.maxWidth = Math.min(vw - 24, Math.max(canvas.width + wrapChromeX, 940)) + 'px';
+                const headerH2 = measureOuterHeight(headerEl) || headerH;
+                const controlsH2 = measureOuterHeight(controlsBar) || controlsH;
+                if (headerH2 > headerH || controlsH2 > controlsH) {
+                    const availH2 = Math.max(160, vh - bodyPadY - headerH2 - wrapChromeY - dpadH - controlsH2 - gapsH - safetyY);
+                    const cellH2 = Math.floor(Math.min(availH2, 720) / ROWS);
+                    CELL = Math.max(minCell, Math.min(cellW, cellH2, 42));
+                    canvas.width = COLS * CELL;
+                    canvas.height = ROWS * CELL;
+                    if (dpadRow) {
+                        dpadRow.style.maxWidth = (canvas.width + wrapChromeX) + 'px';
+                    }
+                }
+            }
             render();
         }
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', function () {
+            setTimeout(resizeCanvas, 150);
+        });
 
         // ── AUTO LOAD questions.js ──────────────────────────────
         function normalizeQuestions(rawList) {
@@ -824,6 +1119,8 @@
 
         function startResumeCountdown() {
             stopResumeCountdown();
+            dirQueue = [];
+            nextDir = { x: dir.x, y: dir.y };
             isCountingDown = true;
             countdownValue = 3;
             playTone(520, 'sine', 0.08, 0.18, 0);
@@ -866,20 +1163,31 @@
         // ── AUDIO ────────────────────────────────────────────────
         let audioCtx = null;
         function ensureAudio() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(function () { });
+                }
+            } catch (e) { }
         }
         function playTone(freq, type, dur, vol, delay) {
             delay = delay || 0;
             setTimeout(function () {
-                ensureAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-                osc.start(); osc.stop(audioCtx.currentTime + dur);
+                try {
+                    ensureAudio();
+                    if (!audioCtx) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                    osc.start(); osc.stop(audioCtx.currentTime + dur);
+                } catch (e) { }
             }, delay);
         }
         function playEat() { playTone(600, 'square', 0.07, 0.25, 0); playTone(900, 'square', 0.07, 0.2, 70); }
@@ -1013,20 +1321,21 @@
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                 const cx = canvas.width / 2, cy = canvas.height / 2;
+                const badgeR = Math.min(48, Math.max(28, Math.floor(Math.min(canvas.width, canvas.height) * 0.14)));
                 ctx.fillStyle = 'rgba(255,255,255,0.94)';
                 ctx.beginPath();
-                ctx.arc(cx, cy - 10, 48, 0, Math.PI * 2);
+                ctx.arc(cx, cy - 10, badgeR, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.fillStyle = '#b0003a';
-                ctx.font = "900 54px 'Be Vietnam Pro', Arial, sans-serif";
+                ctx.font = "900 " + Math.floor(badgeR * 1.1) + "px 'Be Vietnam Pro', Arial, sans-serif";
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(String(countdownValue), cx, cy - 8);
 
                 ctx.fillStyle = '#fff';
                 ctx.font = "bold 14px 'Be Vietnam Pro', Arial, sans-serif";
-                ctx.fillText('Chuẩn bị!', cx, cy + 62);
+                ctx.fillText('Chuẩn bị!', cx, cy + badgeR + 14);
             }
 
             // Pause overlay
@@ -1034,19 +1343,26 @@
                 ctx.fillStyle = 'rgba(0,0,0,0.46)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.fillStyle = '#fff';
-                ctx.font = "bold 26px 'Be Vietnam Pro', Arial, sans-serif";
+                const titleFontSize = Math.min(26, Math.max(18, Math.floor(canvas.width * 0.075)));
+                const subFontSize = Math.min(15, Math.max(11, Math.floor(canvas.width * 0.042)));
+                ctx.font = "bold " + titleFontSize + "px 'Be Vietnam Pro', Arial, sans-serif";
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('⏸ Tạm Dừng', canvas.width / 2, canvas.height / 2);
-                ctx.font = "15px 'Be Vietnam Pro', Arial, sans-serif";
+                ctx.fillText('⏸ Tạm Dừng', canvas.width / 2, canvas.height / 2 - 8);
+                ctx.font = subFontSize + "px 'Be Vietnam Pro', Arial, sans-serif";
                 ctx.fillStyle = '#ddd';
-                ctx.fillText('Nhấn P để tiếp tục', canvas.width / 2, canvas.height / 2 + 36);
+                ctx.fillText('Nhấn P hoặc chạm để tiếp tục', canvas.width / 2, canvas.height / 2 + 24);
             }
         }
 
         // ── GAME LOOP ────────────────────────────────────────────
         function gameStep() {
             if (paused || isCountingDown) return;
-            dir = { x: nextDir.x, y: nextDir.y };
+            if (dirQueue.length > 0) {
+                dir = dirQueue.shift();
+                nextDir = { x: dir.x, y: dir.y };
+            } else {
+                dir = { x: nextDir.x, y: nextDir.y };
+            }
             const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
             if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
@@ -1109,6 +1425,7 @@
             });
 
             document.getElementById('popupBg').style.display = 'flex';
+            syncBodyTouchLock();
         }
 
         function checkAnswer(chosen, correct) {
@@ -1174,13 +1491,32 @@
         function closeQuiz() {
             stopQuizTimer();
             document.getElementById('popupBg').style.display = 'none';
+            syncBodyTouchLock();
         }
 
         // ── LOOP CONTROL ─────────────────────────────────────────
         function stopLoop() { if (gameInterval) { clearInterval(gameInterval); gameInterval = null; } }
         function startLoop() { stopLoop(); gameInterval = setInterval(gameStep, gameSpeed); }
 
-        // ── SPEED SELECT ─────────────────────────────────────────
+        // ── DEVICE, HAND & SPEED SELECT ──────────────────────────
+        function selectDevice(device, btn) {
+            selectedDevice = (device === 'mobile') ? 'mobile' : 'desktop';
+            dpadVisible = (selectedDevice === 'mobile');
+            document.querySelectorAll('.device-opt').forEach(b => b.classList.remove('selected'));
+            const targetBtn = btn || document.getElementById(selectedDevice === 'mobile' ? 'dev-mobile' : 'dev-desktop');
+            if (targetBtn) targetBtn.classList.add('selected');
+            updateControlsUI();
+            resizeCanvas();
+        }
+
+        function selectHand(hand, btn) {
+            selectedHand = (hand === 'left') ? 'left' : 'right';
+            document.querySelectorAll('.hand-opt').forEach(b => b.classList.remove('selected'));
+            const targetBtn = btn || document.getElementById(selectedHand === 'left' ? 'hand-left' : 'hand-right');
+            if (targetBtn) targetBtn.classList.add('selected');
+            updateControlsUI();
+        }
+
         function selectSpeed(key, btn) {
             selectedSpeedKey = key;
             document.querySelectorAll('.speed-opt').forEach(b => b.classList.remove('selected'));
@@ -1190,6 +1526,7 @@
         // ── GAME CONTROL ─────────────────────────────────────────
         function confirmName() {
             if (QUIZ_DATA.length === 0) return;
+            ensureAudio();
             const nameInput = document.getElementById('playerNameInput');
             const name = nameInput ? nameInput.value.trim() : '';
             const errEl = document.getElementById('nameError');
@@ -1203,7 +1540,10 @@
                 if (startBtn) startBtn.disabled = true;
                 return;
             }
-            if (nameInput) nameInput.style.borderColor = '';
+            if (nameInput) {
+                nameInput.style.borderColor = '';
+                nameInput.blur();
+            }
             if (errEl) errEl.style.display = 'none';
             playerName = name;
 
@@ -1218,16 +1558,18 @@
             gameSpeed = SPEED_MAP[selectedSpeedKey] || SPEED_MAP.normal;
             document.getElementById('nameScreen').style.display = 'none';
             initGame();
+            setTimeout(resizeCanvas, 260);
         }
 
         function initGame() {
             stopQuizTimer();
             stopResumeCountdown();
+            gameRunning = false;
             resizeCanvas();
             const startX = Math.floor(COLS / 2);
             const startY = Math.floor(ROWS / 2);
             snake = [{ x: startX, y: startY }, { x: startX - 1, y: startY }, { x: startX - 2, y: startY }];
-            dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+            dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 }; dirQueue = [];
             bombs = []; fruit = null;
             score = 0; correctCount = 0; answeredCount = 0;
             wrongAnswers = [];
@@ -1238,6 +1580,10 @@
             questionQueue = shuffleArray(QUIZ_DATA.map((_, i) => i));
 
             gameRunning = true; paused = false;
+            dpadVisible = (selectedDevice === 'mobile');
+            syncBodyTouchLock();
+            updateControlsUI();
+            resizeCanvas();
             resetTimer(); updateStats();
             spawnFruit(); spawnBomb();
             render(); startLoop(); startTimer();
@@ -1248,7 +1594,10 @@
             stopResumeCountdown();
             stopLoop();
             gameRunning = false;
+            paused = false;
             stopTimer();
+            syncBodyTouchLock();
+            updateControlsUI();
 
             // Ẩn bảng câu hỏi nếu đang mở
             const quizPopup = document.getElementById('popupBg');
@@ -1345,6 +1694,7 @@
         }
 
         function restartGame() {
+            ensureAudio();
             const resScreen = document.getElementById('resultScreen');
             if (resScreen) resScreen.style.display = 'none';
             // Giữ nguyên tên học sinh đã nhập, tự động xáo trộn lại 20 câu hỏi mới
@@ -1354,6 +1704,11 @@
         function changePlayer() {
             const resScreen = document.getElementById('resultScreen');
             if (resScreen) resScreen.style.display = 'none';
+            gameRunning = false;
+            paused = false;
+            syncBodyTouchLock();
+            updateControlsUI();
+            resizeCanvas();
             document.getElementById('nameScreen').style.display = 'flex';
             const nameInput = document.getElementById('playerNameInput');
             if (nameInput) {
@@ -1368,7 +1723,10 @@
             stopResumeCountdown();
             stopLoop();
             gameRunning = false;
+            paused = false;
             stopTimer();
+            syncBodyTouchLock();
+            updateControlsUI();
             setTimeout(() => {
                 showResultScreen(false, reason);
             }, 300);
@@ -1379,7 +1737,10 @@
             stopResumeCountdown();
             stopLoop();
             gameRunning = false;
+            paused = false;
             stopTimer();
+            syncBodyTouchLock();
+            updateControlsUI();
             showResultScreen(true);
         }
 
@@ -1391,54 +1752,172 @@
             document.getElementById('progressBar').style.width = ((answeredCount / total) * 100) + '%';
         }
 
-        // ── INPUT ────────────────────────────────────────────────
+        // ── INPUT (BÀN PHÍM + CẢM ỨNG KHÔNG TRÔI MÀN HÌNH) ─────
         const DIRS = {
             'ArrowUp': { x: 0, y: -1 }, 'ArrowDown': { x: 0, y: 1 }, 'ArrowLeft': { x: -1, y: 0 }, 'ArrowRight': { x: 1, y: 0 },
             'w': { x: 0, y: -1 }, 's': { x: 0, y: 1 }, 'a': { x: -1, y: 0 }, 'd': { x: 1, y: 0 },
-            'W': { x: 0, y: -1 }, 'S': { x: 0, y: 1 }, 'A': { x: -1, y: 0 }, 'D': { x: 1, y: 0 }
+            'W': { x: 0, y: -1 }, 'S': { x: 0, y: 1 }, 'A': { x: -1, y: 0 }, 'D': { x: 1, y: 0 },
+            'KeyW': { x: 0, y: -1 }, 'KeyS': { x: 0, y: 1 }, 'KeyA': { x: -1, y: 0 }, 'KeyD': { x: 1, y: 0 }
         };
+
+        function queueDirection(d) {
+            if (!isGameplayActive() || paused) return;
+            if (isCountingDown) {
+                if (d.x !== -dir.x || d.y !== -dir.y) {
+                    nextDir = { x: d.x, y: d.y };
+                    dirQueue = [];
+                    render();
+                }
+                return;
+            }
+            const lastDir = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
+            if ((d.x === lastDir.x && d.y === lastDir.y) || (d.x === -lastDir.x && d.y === -lastDir.y)) {
+                return;
+            }
+            if (dirQueue.length < 2) {
+                dirQueue.push({ x: d.x, y: d.y });
+            }
+        }
+
+        function togglePause() {
+            if (!isGameplayActive() || isCountingDown) return;
+            paused = !paused;
+            updateControlsUI();
+            render();
+        }
+
+        function toggleDpad() {
+            dpadVisible = !dpadVisible;
+            updateControlsUI();
+            resizeCanvas();
+        }
+
+        function toggleHand() {
+            selectHand(selectedHand === 'left' ? 'right' : 'left');
+        }
+
         document.addEventListener('keydown', function (e) {
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
             ensureAudio();
-            if (e.key === 'p' || e.key === 'P') {
-                if (!gameRunning || isCountingDown || document.getElementById('popupBg').style.display === 'flex') return;
-                paused = !paused;
-                render();
+            if (e.key === 'p' || e.key === 'P' || e.code === 'KeyP') {
+                togglePause();
                 return;
             }
-            const d = DIRS[e.key];
+            const d = DIRS[e.key] || DIRS[e.code];
             if (!d) return;
             e.preventDefault();
-            if (d.x !== -dir.x || d.y !== -dir.y) {
-                nextDir = d;
-                if (isCountingDown) render();
+            queueDirection(d);
+        });
+
+        // Điều khiển cảm ứng toàn màn hình khi đang chơi & chặn cuộn trang/pull-to-refresh
+        let tx = 0, ty = 0;
+        let activeTouchId = null;
+        let swipeMoved = false;
+        let lastTouchEndTime = 0;
+        const SWIPE_MOVE_THRESHOLD = 20;
+        const SWIPE_END_THRESHOLD = 14;
+
+        function findTouchById(touchList, id) {
+            for (let i = 0; i < touchList.length; i++) {
+                if (touchList[i].identifier === id) return touchList[i];
+            }
+            return null;
+        }
+
+        function getSwipeDirection(dx, dy) {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                return dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
+            }
+            return dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
+        }
+
+        document.addEventListener('touchstart', function (e) {
+            if (!isGameplayActive()) return;
+            ensureAudio();
+            if (e.target && e.target.closest && e.target.closest('button, a, input, [data-no-swipe]')) {
+                activeTouchId = null;
+                return;
+            }
+            e.preventDefault();
+            if (activeTouchId === null && e.changedTouches.length > 0) {
+                const t = e.changedTouches[0];
+                activeTouchId = t.identifier;
+                tx = t.clientX;
+                ty = t.clientY;
+                swipeMoved = false;
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchmove', function (e) {
+            if (!isGameplayActive()) return;
+            e.preventDefault();
+            if (activeTouchId === null) return;
+            const t = findTouchById(e.touches, activeTouchId);
+            if (!t) return;
+            const dx = t.clientX - tx;
+            const dy = t.clientY - ty;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) >= SWIPE_MOVE_THRESHOLD) {
+                queueDirection(getSwipeDirection(dx, dy));
+                tx = t.clientX;
+                ty = t.clientY;
+                swipeMoved = true;
+            }
+        }, { passive: false });
+
+        function handleTouchEndOrCancel(e) {
+            if (!isGameplayActive()) {
+                activeTouchId = null;
+                return;
+            }
+            if (activeTouchId === null) return;
+            const t = findTouchById(e.changedTouches, activeTouchId);
+            if (!t) return;
+            const dx = t.clientX - tx;
+            const dy = t.clientY - ty;
+            const maxDelta = Math.max(Math.abs(dx), Math.abs(dy));
+
+            if (e.type === 'touchend') {
+                lastTouchEndTime = Date.now();
+                if (!swipeMoved && maxDelta >= SWIPE_END_THRESHOLD) {
+                    queueDirection(getSwipeDirection(dx, dy));
+                } else if (!swipeMoved && maxDelta < SWIPE_END_THRESHOLD && paused) {
+                    togglePause();
+                }
+            }
+            activeTouchId = null;
+            swipeMoved = false;
+            e.preventDefault();
+        }
+
+        document.addEventListener('touchend', handleTouchEndOrCancel, { passive: false });
+        document.addEventListener('touchcancel', handleTouchEndOrCancel, { passive: false });
+
+        canvas.addEventListener('click', function () {
+            if (Date.now() - lastTouchEndTime < 450) return;
+            if (paused && isGameplayActive()) {
+                togglePause();
             }
         });
 
-        let tx = 0, ty = 0;
-        canvas.addEventListener('touchstart', function (e) {
-            ensureAudio();
-            tx = e.touches[0].clientX;
-            ty = e.touches[0].clientY;
-            e.preventDefault();
-        }, { passive: false });
-
-        canvas.addEventListener('touchend', function (e) {
-            const dx = e.changedTouches[0].clientX - tx;
-            const dy = e.changedTouches[0].clientY - ty;
-            if (Math.abs(dx) > Math.abs(dy)) {
-                const d = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
-                if (d.x !== -dir.x) nextDir = d;
-            } else {
-                const d = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
-                if (d.y !== -dir.y) nextDir = d;
-            }
-            if (isCountingDown) render();
-            e.preventDefault();
-        }, { passive: false });
+        function bindDpadButton(id, d) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const trigger = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                ensureAudio();
+                queueDirection(d);
+            };
+            btn.addEventListener('touchstart', trigger, { passive: false });
+            btn.addEventListener('mousedown', trigger);
+        }
+        bindDpadButton('dpadUp', { x: 0, y: -1 });
+        bindDpadButton('dpadDown', { x: 0, y: 1 });
+        bindDpadButton('dpadLeft', { x: -1, y: 0 });
+        bindDpadButton('dpadRight', { x: 1, y: 0 });
 
         // ── INIT ─────────────────────────────────────────────────
-        resizeCanvas();
+        selectDevice(detectDefaultDevice());
         loadQuestionsJson();
     </script>
 </body>
