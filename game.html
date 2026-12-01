@@ -739,7 +739,7 @@
     <div id="popupBg" class="fixed inset-0 z-40 items-center justify-center p-2 sm:p-4">
         <div class="glass quiz-card rounded-2xl p-4 sm:p-5 max-w-xl w-full shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain">
             <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-pink-100">
-                <div class="text-2xl" id="quizIcon">🍊</div>
+                <div class="flex items-center justify-center w-9 h-9 shrink-0" id="quizIcon"></div>
                 <div>
                     <div class="text-xs font-bold text-pink-500 uppercase tracking-wider">Câu hỏi trắc nghiệm</div>
                     <div class="text-xs text-gray-500" id="quizCounterTxt">Câu 1/20</div>
@@ -807,16 +807,49 @@
         // ── CONFIG ──────────────────────────────────────────────
         const QUIZ_TIME_LIMIT = 15; // Thời gian tối đa trả lời mỗi câu (giây)
         let COLS = 28, ROWS = 18, CELL = 30;
-        const FRUITS = ['🍊', '🍌', '🍇', '🍎', '🍓'];
-        const BOMB = '💣';
+        const FRUIT_SRCS = [
+            './assets/fruit_01.png',
+            './assets/fruit_02.png',
+            './assets/fruit_03.png',
+            './assets/fruit_04.png',
+            './assets/fruit_05.png',
+            './assets/fruit_06.png',
+            './assets/fruit_07.png',
+            './assets/fruit_08.png',
+            './assets/fruit_09.png',
+            './assets/fruit_10.png',
+            './assets/fruit_11.png'
+        ];
+        const BOMB_SRCS = {
+            black: './assets/bomb_black.png',
+            pink: './assets/bomb_pink.png'
+        };
         const SPEED_MAP = { slow: 290, normal: 165, fast: 80 };
         const SPEED_LABELS = { slow: '🐢 Chậm', normal: '🐍 Vừa', fast: '⚡ Nhanh' };
+
+        // ── SPRITES ──────────────────────────────────────────────
+        const FRUIT_IMAGES = [];
+        const BOMB_IMAGES = {};
+        function loadSpriteImage(src) {
+            if (typeof Image === 'undefined') return null;
+            const img = new Image();
+            img.onload = function () {
+                if (typeof render === 'function') render();
+            };
+            img.src = src;
+            return img;
+        }
+        FRUIT_SRCS.forEach(src => FRUIT_IMAGES.push(loadSpriteImage(src)));
+        BOMB_IMAGES.black = loadSpriteImage(BOMB_SRCS.black);
+        BOMB_IMAGES.pink = loadSpriteImage(BOMB_SRCS.pink);
 
         // ── STATE ────────────────────────────────────────────────
         let QUIZ_DATA = [];
         let questionQueue = [];
         let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, dirQueue = [];
-        let fruit = null, bombs = [];
+        let fruits = [], bombs = [];
+        let fruitImgBag = [];
+        let totalFruitsSpawned = 0;
         let score = 0, correctCount = 0, answeredCount = 0;
         let gameRunning = false, paused = false;
         let selectedDevice = 'desktop';
@@ -1206,26 +1239,71 @@
             const isBottom = (c.y >= ROWS - 2);
             return (isLeft || isRight) && (isTop || isBottom);
         }
-        function isFreeCell(c, excludeCorners = false) {
+        function isNearSnakeHead(c, minDist) {
+            if (!snake.length || minDist <= 0) return false;
+            const head = snake[0];
+            return (Math.abs(c.x - head.x) + Math.abs(c.y - head.y)) <= minDist;
+        }
+        function isFreeCell(c, excludeCorners = false, minHeadDist = 0) {
             if (excludeCorners && isCornerCell(c)) return false;
+            if (minHeadDist > 0 && isNearSnakeHead(c, minHeadDist)) return false;
             if (snake.some(s => cellEq(s, c))) return false;
-            if (fruit && cellEq(fruit, c)) return false;
+            if (fruits.some(f => cellEq(f, c))) return false;
             if (bombs.some(b => cellEq(b, c))) return false;
             return true;
         }
-        function getFreeCell(excludeCorners = false) {
-            let c, t = 0;
-            do { c = { x: rndInt(0, COLS - 1), y: rndInt(0, ROWS - 1) }; t++; } while (!isFreeCell(c, excludeCorners) && t < 400);
-            return c;
+        function getFreeCell(excludeCorners = false, minHeadDist = 0) {
+            for (let t = 0; t < 400; t++) {
+                const c = { x: rndInt(0, COLS - 1), y: rndInt(0, ROWS - 1) };
+                if (isFreeCell(c, excludeCorners, minHeadDist)) return c;
+            }
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    const c = { x, y };
+                    if (isFreeCell(c, excludeCorners, minHeadDist)) return c;
+                }
+            }
+            return null;
         }
-        function spawnFruit() {
-            const c = getFreeCell(true); // Đồ ăn TUYỆT ĐỐI KHÔNG nằm ở 4 góc vuông
-            fruit = { x: c.x, y: c.y, emoji: FRUITS[rndInt(0, FRUITS.length - 1)] };
+        function pickFruitImgIdx() {
+            if (fruitImgBag.length === 0) {
+                fruitImgBag = shuffleArray(FRUIT_SRCS.map((_, idx) => idx));
+            }
+            const onScreen = new Set(fruits.map(f => f.imgIdx));
+            const pos = fruitImgBag.findIndex(idx => !onScreen.has(idx));
+            if (pos !== -1) {
+                return fruitImgBag.splice(pos, 1)[0];
+            }
+            return fruitImgBag.pop();
         }
-        function spawnBomb() {
-            if (bombs.length >= 3) return;
-            const c = getFreeCell(true); // Bom cũng không nằm ở 4 góc vuông
-            if (c) bombs.push({ x: c.x, y: c.y });
+        function spawnOneFruit() {
+            const c = getFreeCell(true, 1); // Đồ ăn TUYỆT ĐỐI KHÔNG nằm ở 4 góc vuông
+            if (!c) return;
+            fruits.push({ x: c.x, y: c.y, imgIdx: pickFruitImgIdx() });
+            totalFruitsSpawned++;
+        }
+        function refillFruitsIfNeeded() {
+            const totalTarget = QUIZ_DATA.length;
+            const remainingToSpawn = totalTarget - totalFruitsSpawned;
+            if (remainingToSpawn <= 0) return;
+            if (fruits.length === 0) {
+                const count = Math.min(3, remainingToSpawn);
+                for (let i = 0; i < count; i++) spawnOneFruit();
+            } else if (fruits.length === 1) {
+                const count = Math.min(2, remainingToSpawn);
+                for (let i = 0; i < count; i++) spawnOneFruit();
+            }
+        }
+        function refreshBombs() {
+            bombs = [];
+            const count = rndInt(2, 3); // 2 đến 3 quả bom ngẫu nhiên sau mỗi lần ăn fruit
+            const kinds = (count === 2)
+                ? shuffleArray(['black', 'pink'])
+                : shuffleArray(['black', 'pink', Math.random() < 0.5 ? 'black' : 'pink']);
+            for (let i = 0; i < count; i++) {
+                const c = getFreeCell(true, 2); // Bom không nằm ở 4 góc vuông và không sát đầu rắn
+                if (c) bombs.push({ x: c.x, y: c.y, kind: kinds[i] });
+            }
         }
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -1249,11 +1327,29 @@
             c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r);
             c.closePath();
         }
-        function drawEmoji(em, gx, gy, sz) {
-            ctx.font = sz + 'px serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(em, gx * CELL + CELL / 2, gy * CELL + CELL / 2 + 1);
+        function drawSprite(img, gx, gy, size, fallbackColor, fallbackText) {
+            const cx = gx * CELL + CELL / 2;
+            const cy = gy * CELL + CELL / 2;
+            const half = size / 2;
+            if (img && img.complete && img.naturalWidth > 0) {
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, cx - half, cy - half, size, size);
+                ctx.restore();
+            } else {
+                ctx.save();
+                ctx.fillStyle = fallbackColor;
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.max(5, half * 0.78), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold ' + Math.max(9, Math.floor(size * 0.52)) + 'px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fallbackText, cx, cy);
+                ctx.restore();
+            }
         }
 
         function render() {
@@ -1266,22 +1362,22 @@
             for (let gx = 0; gx <= COLS; gx++) { ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, ROWS * CELL); ctx.stroke(); }
             for (let gy = 0; gy <= ROWS; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(COLS * CELL, gy * CELL); ctx.stroke(); }
 
-            const emojiSize = Math.floor(CELL * 0.78);
+            const spriteSize = Math.max(12, Math.floor(CELL * 0.94));
 
-            if (fruit) {
-                const fx = fruit.x * CELL + CELL / 2, fy = fruit.y * CELL + CELL / 2;
-                const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, CELL);
-                fg.addColorStop(0, 'rgba(255,200,0,0.42)'); fg.addColorStop(1, 'rgba(255,200,0,0)');
-                ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, CELL, 0, Math.PI * 2); ctx.fill();
-                drawEmoji(fruit.emoji, fruit.x, fruit.y, emojiSize);
-            }
+            fruits.forEach(f => {
+                const fx = f.x * CELL + CELL / 2, fy = f.y * CELL + CELL / 2;
+                const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, CELL * 0.72);
+                fg.addColorStop(0, 'rgba(255,215,0,0.34)'); fg.addColorStop(1, 'rgba(255,215,0,0)');
+                ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy, CELL * 0.72, 0, Math.PI * 2); ctx.fill();
+                drawSprite(FRUIT_IMAGES[f.imgIdx], f.x, f.y, spriteSize, '#f59e0b', '+');
+            });
 
             bombs.forEach(b => {
                 const bx = b.x * CELL + CELL / 2, by = b.y * CELL + CELL / 2;
-                const bg = ctx.createRadialGradient(bx, by, 2, bx, by, CELL);
-                bg.addColorStop(0, 'rgba(200,0,0,0.22)'); bg.addColorStop(1, 'rgba(200,0,0,0)');
-                ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, CELL, 0, Math.PI * 2); ctx.fill();
-                drawEmoji(BOMB, b.x, b.y, emojiSize);
+                const bg = ctx.createRadialGradient(bx, by, 2, bx, by, CELL * 0.72);
+                bg.addColorStop(0, 'rgba(220,38,38,0.28)'); bg.addColorStop(1, 'rgba(220,38,38,0)');
+                ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, CELL * 0.72, 0, Math.PI * 2); ctx.fill();
+                drawSprite(BOMB_IMAGES[b.kind], b.x, b.y, spriteSize, b.kind === 'pink' ? '#ec4899' : '#1f2937', '!');
             });
 
             snake.forEach((seg, i) => {
@@ -1376,9 +1472,11 @@
             }
 
             snake.unshift(head);
-            if (fruit && cellEq(head, fruit)) {
+            const eatenIdx = fruits.findIndex(f => cellEq(head, f));
+            if (eatenIdx !== -1) {
+                const eatenFruit = fruits.splice(eatenIdx, 1)[0];
                 playEat(); updateStats();
-                showQuiz(fruit.emoji); fruit = null;
+                showQuiz(eatenFruit);
             } else {
                 snake.pop();
             }
@@ -1392,7 +1490,7 @@
             return QUIZ_DATA[idx];
         }
 
-        function showQuiz(emoji) {
+        function showQuiz(eatenFruit) {
             stopLoop();
             const q = getNextQuestion();
             if (!q) {
@@ -1404,7 +1502,12 @@
             currentQuestionNumber = (answeredCount + 1);
 
             const labels = ['A', 'B', 'C', 'D'];
-            document.getElementById('quizIcon').textContent = emoji;
+            const iconEl = document.getElementById('quizIcon');
+            if (iconEl) {
+                const imgIdx = eatenFruit && typeof eatenFruit.imgIdx === 'number' ? eatenFruit.imgIdx : 0;
+                const src = FRUIT_SRCS[imgIdx] || FRUIT_SRCS[0];
+                iconEl.innerHTML = '<img src="' + src + '" alt="Fruit" class="w-8 h-8 object-contain" />';
+            }
             document.getElementById('quizCounterTxt').textContent = 'Câu ' + currentQuestionNumber + '/' + QUIZ_DATA.length;
             document.getElementById('quizQ').textContent = q.q;
             const msg = document.getElementById('quizMsg');
@@ -1483,8 +1586,8 @@
                 triggerWin();
                 return;
             }
-            spawnFruit();
-            spawnBomb();
+            refillFruitsIfNeeded();
+            refreshBombs();
             startResumeCountdown(); // Đếm ngược 3-2-1 (không cộng vào tổng thời gian)
         }
 
@@ -1570,7 +1673,9 @@
             const startY = Math.floor(ROWS / 2);
             snake = [{ x: startX, y: startY }, { x: startX - 1, y: startY }, { x: startX - 2, y: startY }];
             dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 }; dirQueue = [];
-            bombs = []; fruit = null;
+            bombs = []; fruits = [];
+            fruitImgBag = [];
+            totalFruitsSpawned = 0;
             score = 0; correctCount = 0; answeredCount = 0;
             wrongAnswers = [];
             currentQuestion = null;
@@ -1585,7 +1690,8 @@
             updateControlsUI();
             resizeCanvas();
             resetTimer(); updateStats();
-            spawnFruit(); spawnBomb();
+            refillFruitsIfNeeded();
+            refreshBombs();
             render(); startLoop(); startTimer();
         }
 
