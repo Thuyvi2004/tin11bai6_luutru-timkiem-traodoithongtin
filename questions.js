@@ -130,7 +130,7 @@ window.RAW_QUESTIONS = [
     "ans": 1
   },
   {
-    "q": "Các không gian lưu trữ trực tuyến trên Internet có giới hạn dung lượng hay không?",
+    "q": "Các tài khoản lưu trữ trực tuyến miễn phí có bị giới hạn dung lượng hay không?",
     "opts": [
       "Không, mọi tài khoản miễn phí đều có dung lượng vô hạn",
       "Không thể xác định được",
