@@ -26,9 +26,37 @@
 
         body {
             font-family: 'Be Vietnam Pro', sans-serif;
-            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 40%, #fce4ec 100%);
+            background: #c8dde8;
             min-height: 100vh;
             min-height: 100dvh;
+        }
+
+        #bgLayer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-color: #c8dde8;
+            background-image: url('./assets/game_bg.jpg');
+            background-repeat: no-repeat;
+            background-position: left bottom;
+            background-size: cover;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            #bgLayer {
+                background-position: center;
+                background-size: 100% 100%;
+            }
         }
 
         html.gameplay-locked,
@@ -54,8 +82,8 @@
 
         #gameCanvas {
             display: block;
-            background: #d4edda;
-            border-radius: 12px;
+            background: #dff1e5;
+            border-radius: 10px;
             image-rendering: pixelated;
         }
 
@@ -78,19 +106,27 @@
             width: 56px;
             height: 44px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.92);
-            border: 2px solid #f472b6;
-            color: #b0003a;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #7fb3d5;
+            color: #14532d;
             font-size: 18px;
             font-weight: 800;
-            box-shadow: 0 3px 10px rgba(236, 64, 122, 0.18);
+            box-shadow: 0 3px 10px rgba(30, 64, 90, 0.16);
             transition: transform 0.08s ease, background-color 0.08s ease;
             cursor: pointer;
         }
 
         .dpad-btn:active {
             transform: scale(0.92);
-            background: #fce4ec;
+            background: #e0f2fe;
+        }
+
+        @media (min-width: 768px) {
+            .dpad-btn {
+                width: 52px;
+                height: 36px;
+                font-size: 16px;
+            }
         }
 
         .ctrl-btn {
@@ -99,34 +135,40 @@
             font-weight: 700;
             padding: 5px 10px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1.5px solid #f48fb1;
-            color: #ad1457;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #93c5db;
+            color: #1e4d3b;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 2px 6px rgba(236, 64, 122, 0.12);
+            box-shadow: 0 2px 6px rgba(30, 64, 90, 0.12);
             transition: all 0.15s ease;
         }
 
         .ctrl-btn:hover {
-            background: #fff0f5;
-            border-color: #ec407a;
+            background: #f0f9ff;
+            border-color: #16a34a;
         }
 
         .ctrl-btn.active {
-            background: linear-gradient(135deg, #ec407a, #f06292);
+            background: linear-gradient(135deg, #16a34a, #0d9488);
             color: white;
-            border-color: #ec407a;
+            border-color: #15803d;
         }
 
         .glass {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             -webkit-backdrop-filter: blur(16px);
             backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(255, 255, 255, 0.94);
-            box-shadow: 0 6px 24px rgba(236, 64, 122, 0.13), 0 2px 6px rgba(0, 0, 0, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 24px rgba(30, 64, 90, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        #gameWrap.glass {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid rgba(147, 197, 224, 0.85);
+            box-shadow: 0 6px 20px rgba(30, 64, 90, 0.11);
         }
 
         .btn-ans {
@@ -182,7 +224,7 @@
 
         .progbar-fill {
             transition: width .4s ease;
-            background: linear-gradient(90deg, #ec407a, #f06292, #ff80ab);
+            background: linear-gradient(90deg, #16a34a, #22c55e, #0ea5e9);
         }
 
         .quiz-timer-fill {
@@ -194,7 +236,7 @@
         .hand-opt {
             cursor: pointer;
             transition: all .15s;
-            border: 2px solid #f8bbd0;
+            border: 2px solid #cbd5e1;
             border-radius: 10px;
             padding: 6px 6px;
             background: white;
@@ -209,9 +251,9 @@
         .speed-opt.selected,
         .device-opt.selected,
         .hand-opt.selected {
-            border-color: #ec407a;
-            background: linear-gradient(135deg, #fce4ec, #fff8f9);
-            color: #b0003a;
+            border-color: #16a34a;
+            background: linear-gradient(135deg, #ecfdf5, #f0f9ff);
+            color: #14532d;
         }
 
         @keyframes pulse-glow {
@@ -219,12 +261,12 @@
             0%,
             100% {
                 transform: scale(0.97);
-                box-shadow: 0 0 0 0 rgba(236, 64, 122, 0.5);
+                box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
             }
 
             70% {
                 transform: scale(1);
-                box-shadow: 0 0 0 12px rgba(236, 64, 122, 0);
+                box-shadow: 0 0 0 12px rgba(22, 163, 74, 0);
             }
         }
 
@@ -235,13 +277,13 @@
         #popupBg {
             -webkit-backdrop-filter: blur(7px);
             backdrop-filter: blur(7px);
-            background: rgba(236, 64, 122, 0.14);
+            background: rgba(15, 23, 42, 0.28);
             display: none;
         }
 
         .game-title {
-            color: #b0003a;
-            text-shadow: 0 2px 8px rgba(236, 64, 122, 0.2);
+            color: #14532d;
+            text-shadow: 0 2px 8px rgba(255, 255, 255, 0.85);
         }
 
         #progressBar {
@@ -249,7 +291,7 @@
         }
 
         #nameScreen {
-            background: rgba(255, 240, 245, 0.97);
+            background: rgba(248, 252, 255, 0.96);
         }
 
         #loadStatusWrap,
@@ -524,7 +566,9 @@
     </style>
 </head>
 
-<body class="flex flex-col items-center justify-start py-1.5 sm:py-2 px-2 gap-1.5">
+<body class="flex flex-col items-center justify-start py-1.5 sm:py-2 px-1 sm:px-2 gap-1.5">
+    <div id="bgLayer" aria-hidden="true"></div>
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
     <!-- TOP BAR & STATS -->
     <div id="headerWrap" class="w-full flex flex-col sm:flex-row sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
@@ -533,21 +577,21 @@
                 🐍 Rắn Săn Mồi
             </h1>
             <span id="playerBadge"
-                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-white/85 text-gray-700 border border-pink-200 max-w-[140px] sm:max-w-[180px] truncate"></span>
+                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-white/85 text-gray-700 border border-sky-200 max-w-[140px] sm:max-w-[180px] truncate"></span>
             <span id="speedBadge"
-                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-pink-50 text-pink-700 border border-pink-200 whitespace-nowrap"></span>
+                class="hidden text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap"></span>
         </div>
 
         <div class="glass rounded-2xl px-2.5 sm:px-3.5 py-1 flex items-center gap-2.5 sm:gap-3.5 flex-wrap sm:flex-nowrap justify-center whitespace-nowrap">
             <div class="flex items-center gap-1">
                 <span>🏆</span>
                 <span class="font-bold text-gray-700 text-xs sm:text-sm">Điểm: <span id="scoreDisplay"
-                        class="text-pink-600 text-sm sm:text-base">0</span></span>
+                        class="text-sky-700 text-sm sm:text-base">0</span></span>
             </div>
             <div class="flex items-center gap-1">
                 <span>📝</span>
                 <span class="font-bold text-gray-700 text-xs sm:text-sm">Câu: <span id="answeredDisplay"
-                        class="text-pink-600">0</span>/<span id="totalQDisplay">0</span></span>
+                        class="text-emerald-700">0</span>/<span id="totalQDisplay">0</span></span>
             </div>
             <div class="flex items-center gap-1">
                 <span>✅</span>
@@ -559,7 +603,7 @@
                 <span id="timerDisplay" class="font-bold text-gray-700 text-xs sm:text-sm mono">00:00</span>
             </div>
             <div class="hidden sm:flex items-center gap-1.5 w-20 lg:w-24">
-                <div class="flex-1 bg-pink-100 rounded-full h-2.5 overflow-hidden">
+                <div class="flex-1 bg-sky-100 rounded-full h-2.5 overflow-hidden">
                     <div id="progressBar" class="progbar-fill h-2.5 rounded-full"></div>
                 </div>
             </div>
@@ -567,7 +611,7 @@
     </div>
 
     <!-- GAME AREA -->
-    <div id="gameWrap" class="relative glass rounded-2xl p-1.5 sm:p-2">
+    <div id="gameWrap" class="relative glass rounded-2xl p-1 sm:p-2">
         <canvas id="gameCanvas" width="840" height="540"></canvas>
 
         <!-- NAME INPUT SCREEN -->
@@ -575,11 +619,11 @@
             <div class="my-auto flex flex-col items-center gap-1.5 sm:gap-2 w-full max-w-sm">
                 <div class="flex items-center gap-2">
                     <span class="text-3xl sm:text-4xl pulse-glow rounded-full">🐍</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-pink-700">Rắn Săn Mồi</h2>
+                    <h2 class="text-xl sm:text-2xl font-black text-emerald-800">Rắn Săn Mồi</h2>
                 </div>
 
                 <div id="loadStatusWrap" class="flex items-center gap-2 flex-wrap justify-center">
-                    <p id="loadStatus" class="text-xs font-semibold text-pink-500"></p>
+                    <p id="loadStatus" class="text-xs font-semibold text-sky-700"></p>
                     <button id="retryLoadBtn" onclick="location.reload()"
                         class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50">
                         🔄 Thử lại
@@ -591,7 +635,7 @@
                         Họ và tên - Lớp <span class="text-rose-500">*</span>
                     </label>
                     <input id="playerNameInput" type="text" maxlength="60" placeholder="Ví dụ: Nguyễn Văn A - 11A1"
-                        class="w-full border-2 border-pink-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:border-pink-500 bg-white shadow-sm"
+                        class="w-full border-2 border-sky-200 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:border-emerald-500 bg-white shadow-sm"
                         oninput="validateNameInput()" onkeydown="if(event.key==='Enter') confirmName()" />
                     <p id="nameError" class="text-red-500 text-xs mt-1 font-semibold">
                         ⚠️ Nhập "Họ và tên - Lớp" trước khi bắt đầu chơi!
@@ -625,7 +669,7 @@
                 </div>
 
                 <button id="startBtn" onclick="confirmName()" disabled
-                    class="pulse-glow bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold px-8 sm:px-10 py-2 rounded-2xl text-sm sm:text-base shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all mt-0.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="pulse-glow bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold px-8 sm:px-10 py-2 rounded-2xl text-sm sm:text-base shadow-lg hover:from-emerald-700 hover:to-green-700 transition-all mt-0.5 disabled:opacity-50 disabled:cursor-not-allowed">
                     ▶ Bắt Đầu Chơi
                 </button>
             </div>
@@ -637,18 +681,18 @@
             <h2 class="text-2xl font-black text-red-600">Game Over!</h2>
             <p id="overPlayerInfo" class="text-base font-bold text-gray-800"></p>
             <p id="gameOverReason" class="text-gray-600 text-sm font-semibold text-center px-4"></p>
-            <div class="bg-white/90 border border-pink-200 rounded-2xl px-6 py-3 flex gap-5 text-sm shadow-sm">
+            <div class="bg-white/90 border border-sky-200 rounded-2xl px-6 py-3 flex gap-5 text-sm shadow-sm">
                 <div class="text-center">
                     <div class="text-xs text-gray-400 font-semibold">ĐIỂM SỐ</div>
-                    <div id="finalScore" class="text-pink-600 font-black text-2xl">0</div>
+                    <div id="finalScore" class="text-sky-700 font-black text-2xl">0</div>
                 </div>
-                <div class="w-px bg-pink-100"></div>
+                <div class="w-px bg-sky-100"></div>
                 <div class="text-center">
                     <div class="text-xs text-gray-400 font-semibold">CÂU ĐÚNG</div>
                     <div class="text-green-600 font-black text-2xl"><span id="finalCorrect">0</span>/<span
                             class="totalQSpan">0</span></div>
                 </div>
-                <div class="w-px bg-pink-100"></div>
+                <div class="w-px bg-sky-100"></div>
                 <div class="text-center">
                     <div class="text-xs text-gray-400 font-semibold">THỜI GIAN</div>
                     <div id="finalTime" class="text-gray-700 font-black text-2xl mono">00:00</div>
@@ -656,11 +700,11 @@
             </div>
             <div class="flex gap-2.5 mt-2 flex-wrap justify-center">
                 <button onclick="restartGame()"
-                    class="action-btn bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md hover:from-pink-600 hover:to-rose-600">
+                    class="action-btn bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-md hover:from-emerald-700 hover:to-green-700">
                     ↺ Chơi lại
                 </button>
                 <button onclick="changePlayer()"
-                    class="action-btn border-2 border-pink-200 text-pink-600 bg-white hover:bg-pink-50">
+                    class="action-btn border-2 border-sky-200 text-sky-700 bg-white hover:bg-sky-50">
                     👤 Đổi người / Tốc độ
                 </button>
             </div>
@@ -677,7 +721,7 @@
             <div class="bg-white/90 border border-green-200 rounded-2xl px-6 py-3 flex gap-5 text-sm shadow-sm">
                 <div class="text-center">
                     <div class="text-xs text-gray-400 font-semibold">TỔNG ĐIỂM</div>
-                    <div id="winScore" class="text-pink-600 font-black text-2xl">0</div>
+                    <div id="winScore" class="text-sky-700 font-black text-2xl">0</div>
                 </div>
                 <div class="w-px bg-green-100"></div>
                 <div class="text-center">
@@ -718,10 +762,10 @@
 
     <!-- CONTROLS BAR -->
     <div id="controlsBar" class="w-full max-w-4xl flex items-center justify-center gap-2 flex-wrap px-2">
-        <span id="controlsHintDesktop" class="text-xs text-pink-700 opacity-75">
+        <span id="controlsHintDesktop" class="text-xs text-slate-800 font-semibold bg-white/80 backdrop-blur-sm px-2.5 py-0.5 rounded-full shadow-sm">
             ⌨️ W A S D / Mũi tên · P tạm dừng · Ăn mồi &amp; trả lời đúng +50đ
         </span>
-        <span id="controlsHintMobile" class="text-xs text-pink-700 font-medium opacity-85">
+        <span id="controlsHintMobile" class="text-xs text-slate-800 font-semibold bg-white/80 backdrop-blur-sm px-2.5 py-0.5 rounded-full shadow-sm">
             👆 Vuốt hoặc bấm phím ảo để lái rắn · Đúng +50đ
         </span>
         <button type="button" id="pauseBtn" onclick="togglePause()" class="ctrl-btn" data-no-swipe="1">
@@ -761,7 +805,7 @@
                     <span id="resHeaderEmoji" class="res-header-emoji">🏆</span>
                     <div class="res-compact-student">
                         <span class="res-student-lbl">👤 Học sinh:</span>
-                        <strong id="resStudentName">vi - 11a1</strong>
+                        <strong id="resStudentName">Nguyễn Văn A - 11A1</strong>
                     </div>
                 </div>
                 <div class="res-header-right">
@@ -801,7 +845,7 @@
     </div>
 
     <!-- NẠP FILE CÂU HỎI -->
-    <script src="./questions.js?v=202612011359"></script>
+    <script src="./questions.js?v=202612041240"></script>
 
     <script>
         // ── CONFIG ──────────────────────────────────────────────
@@ -823,8 +867,7 @@
             './assets/fruit_13.png?v=2'
         ];
         const BOMB_SRCS = {
-            black: './assets/bomb_black.png',
-            pink: './assets/bomb_pink.png'
+            black: './assets/bomb_black.png'
         };
         const SPEED_MAP = { slow: 290, normal: 165, fast: 80 };
         const SPEED_LABELS = { slow: '🐢 Chậm', normal: '🐍 Vừa', fast: '⚡ Nhanh' };
@@ -843,7 +886,6 @@
         }
         FRUIT_SRCS.forEach(src => FRUIT_IMAGES.push(loadSpriteImage(src)));
         BOMB_IMAGES.black = loadSpriteImage(BOMB_SRCS.black);
-        BOMB_IMAGES.pink = loadSpriteImage(BOMB_SRCS.pink);
 
         // ── STATE ────────────────────────────────────────────────
         let QUIZ_DATA = [];
@@ -882,7 +924,8 @@
 
         function detectDefaultDevice() {
             const vw = document.documentElement.clientWidth || window.innerWidth;
-            return (vw < 768 || (hasTouchSupport() && vw <= 1024)) ? 'mobile' : 'desktop';
+            const hasFinePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+            return (vw < 768 || (hasTouchSupport() && !hasFinePointer && vw <= 1024)) ? 'mobile' : 'desktop';
         }
 
         function isGameplayActive() {
@@ -955,7 +998,7 @@
             if (val.length > 0 && QUIZ_DATA.length > 0) {
                 if (btn) btn.disabled = false;
                 if (err) err.style.display = 'none';
-                if (input) input.style.borderColor = '#f472b6';
+                if (input) input.style.borderColor = '#34d399';
             } else {
                 if (btn) btn.disabled = true;
             }
@@ -983,11 +1026,11 @@
 
             if (!gameRunning) {
                 if (isNarrow) {
-                    COLS = 16;
-                    ROWS = 18;
+                    COLS = 12;
+                    ROWS = 14;
                 } else {
-                    COLS = 28;
-                    ROWS = 18;
+                    COLS = 26;
+                    ROWS = 13;
                 }
             }
 
@@ -997,63 +1040,64 @@
             const dpadRow = document.getElementById('mobileDpadRow');
 
             if (headerEl) {
-                headerEl.style.maxWidth = isNarrow ? '' : Math.min(vw - 24, 1160) + 'px';
+                headerEl.style.maxWidth = isNarrow ? '' : Math.min(vw - 24, 1320) + 'px';
             }
 
             const bodyStyle = getComputedStyle(document.body);
-            const bodyPadY = ((parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0)) || (isNarrow ? 12 : 16);
-            const bodyPadX = ((parseFloat(bodyStyle.paddingLeft) || 0) + (parseFloat(bodyStyle.paddingRight) || 0)) || 16;
+            const bodyPadY = ((parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0)) || (isNarrow ? 10 : 14);
+            const bodyPadX = ((parseFloat(bodyStyle.paddingLeft) || 0) + (parseFloat(bodyStyle.paddingRight) || 0)) || (isNarrow ? 8 : 16);
             const rowGap = parseFloat(bodyStyle.rowGap || bodyStyle.gap) || 6;
 
             const wrapStyle = wrapEl ? getComputedStyle(wrapEl) : null;
             const wrapChromeY = wrapStyle
                 ? (((parseFloat(wrapStyle.paddingTop) || 0) + (parseFloat(wrapStyle.paddingBottom) || 0)
-                    + (parseFloat(wrapStyle.borderTopWidth) || 0) + (parseFloat(wrapStyle.borderBottomWidth) || 0)) || (isNarrow ? 16 : 20))
-                : (isNarrow ? 16 : 20);
+                    + (parseFloat(wrapStyle.borderTopWidth) || 0) + (parseFloat(wrapStyle.borderBottomWidth) || 0)) || (isNarrow ? 12 : 20))
+                : (isNarrow ? 12 : 20);
             const wrapChromeX = wrapStyle
                 ? (((parseFloat(wrapStyle.paddingLeft) || 0) + (parseFloat(wrapStyle.paddingRight) || 0)
-                    + (parseFloat(wrapStyle.borderLeftWidth) || 0) + (parseFloat(wrapStyle.borderRightWidth) || 0)) || (isNarrow ? 16 : 20))
-                : (isNarrow ? 16 : 20);
+                    + (parseFloat(wrapStyle.borderLeftWidth) || 0) + (parseFloat(wrapStyle.borderRightWidth) || 0)) || (isNarrow ? 12 : 20))
+                : (isNarrow ? 12 : 20);
 
             const dpadShown = dpadRow && getComputedStyle(dpadRow).display !== 'none';
-            const headerH = measureOuterHeight(headerEl) || (isNarrow ? 72 : 46);
+            const headerH = measureOuterHeight(headerEl) || (isNarrow ? 72 : 44);
             const controlsH = measureOuterHeight(controlsBar) || 28;
-            const dpadH = dpadShown ? (measureOuterHeight(dpadRow) || 94) : 0;
+            const dpadH = dpadShown ? (measureOuterHeight(dpadRow) || (isNarrow ? 94 : 78)) : 0;
             const visibleItems = 3 + (dpadShown ? 1 : 0);
             const gapsH = (visibleItems - 1) * rowGap;
-            const safetyY = 10;
+            const safetyY = isNarrow ? 4 : 6;
 
-            const availW = Math.max(200, vw - bodyPadX - wrapChromeX - 8);
-            const maxW = isNarrow ? availW : Math.min(availW, 1140);
+            const availW = Math.max(200, vw - bodyPadX - wrapChromeX - (isNarrow ? 2 : 8));
+            const maxW = isNarrow ? availW : Math.min(availW, 1240);
             const availH = Math.max(160, vh - bodyPadY - headerH - wrapChromeY - dpadH - controlsH - gapsH - safetyY);
-            const maxH = isNarrow ? availH : Math.min(availH, 720);
+            const maxH = isNarrow ? availH : Math.min(availH, 800);
 
-            const cellW = Math.floor(maxW / COLS);
-            const cellH = Math.floor(maxH / ROWS);
-            const minCell = isNarrow ? 12 : 14;
-            CELL = Math.max(minCell, Math.min(cellW, cellH, 42));
+            const minCell = isNarrow ? 14 : 18;
+            CELL = Math.max(minCell, Math.min(Math.floor(maxW / COLS), Math.floor(maxH / ROWS), 48));
 
             canvas.width = COLS * CELL;
             canvas.height = ROWS * CELL;
 
-            if (dpadRow) {
-                dpadRow.style.maxWidth = (canvas.width + wrapChromeX) + 'px';
-            }
-
             if (headerEl && !isNarrow) {
-                headerEl.style.maxWidth = Math.min(vw - 24, Math.max(canvas.width + wrapChromeX, 940)) + 'px';
+                headerEl.style.maxWidth = Math.min(vw - 24, Math.max(canvas.width + wrapChromeX, 960)) + 'px';
                 const headerH2 = measureOuterHeight(headerEl) || headerH;
                 const controlsH2 = measureOuterHeight(controlsBar) || controlsH;
                 if (headerH2 > headerH || controlsH2 > controlsH) {
                     const availH2 = Math.max(160, vh - bodyPadY - headerH2 - wrapChromeY - dpadH - controlsH2 - gapsH - safetyY);
-                    const cellH2 = Math.floor(Math.min(availH2, 720) / ROWS);
-                    CELL = Math.max(minCell, Math.min(cellW, cellH2, 42));
+                    CELL = Math.max(minCell, Math.min(Math.floor(maxW / COLS), Math.floor(Math.min(availH2, 800) / ROWS), 48));
                     canvas.width = COLS * CELL;
                     canvas.height = ROWS * CELL;
-                    if (dpadRow) {
-                        dpadRow.style.maxWidth = (canvas.width + wrapChromeX) + 'px';
-                    }
                 }
+            }
+
+            const wrapW = canvas.width + wrapChromeX;
+            if (wrapEl) {
+                wrapEl.style.alignSelf = '';
+                wrapEl.style.marginLeft = '';
+            }
+            if (dpadRow) {
+                dpadRow.style.alignSelf = '';
+                dpadRow.style.marginLeft = '';
+                dpadRow.style.maxWidth = wrapW + 'px';
             }
             render();
         }
@@ -1298,13 +1342,10 @@
         }
         function refreshBombs() {
             bombs = [];
-            const count = rndInt(2, 3); // 2 đến 3 quả bom ngẫu nhiên sau mỗi lần ăn fruit
-            const kinds = (count === 2)
-                ? shuffleArray(['black', 'pink'])
-                : shuffleArray(['black', 'pink', Math.random() < 0.5 ? 'black' : 'pink']);
+            const count = rndInt(2, 3); // 2 đến 3 quả bom đen ngẫu nhiên sau mỗi lần ăn fruit
             for (let i = 0; i < count; i++) {
                 const c = getFreeCell(true, 2); // Bom không nằm ở 4 góc vuông và không sát đầu rắn
-                if (c) bombs.push({ x: c.x, y: c.y, kind: kinds[i] });
+                if (c) bombs.push({ x: c.x, y: c.y, kind: 'black' });
             }
         }
         function escapeHtml(str) {
@@ -1356,7 +1397,7 @@
 
         function render() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#d4edda';
+            ctx.fillStyle = '#dff1e5';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             ctx.strokeStyle = 'rgba(0,0,0,0.045)';
@@ -1364,7 +1405,7 @@
             for (let gx = 0; gx <= COLS; gx++) { ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, ROWS * CELL); ctx.stroke(); }
             for (let gy = 0; gy <= ROWS; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(COLS * CELL, gy * CELL); ctx.stroke(); }
 
-            const spriteSize = Math.max(12, Math.floor(CELL * 0.94));
+            const spriteSize = Math.max(14, Math.floor(CELL * 1.04));
 
             fruits.forEach(f => {
                 const fx = f.x * CELL + CELL / 2, fy = f.y * CELL + CELL / 2;
@@ -1379,7 +1420,7 @@
                 const bg = ctx.createRadialGradient(bx, by, 2, bx, by, CELL * 0.72);
                 bg.addColorStop(0, 'rgba(220,38,38,0.28)'); bg.addColorStop(1, 'rgba(220,38,38,0)');
                 ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, CELL * 0.72, 0, Math.PI * 2); ctx.fill();
-                drawSprite(BOMB_IMAGES[b.kind], b.x, b.y, spriteSize, b.kind === 'pink' ? '#ec4899' : '#1f2937', '!');
+                drawSprite(BOMB_IMAGES.black, b.x, b.y, spriteSize, '#1f2937', '!');
             });
 
             snake.forEach((seg, i) => {
@@ -2024,7 +2065,114 @@
         bindDpadButton('dpadLeft', { x: -1, y: 0 });
         bindDpadButton('dpadRight', { x: 1, y: 0 });
 
+        // ── FALLING SNOW EFFECT ──────────────────────────────────
+        function initSnowEffect() {
+            const snowCanvas = document.getElementById('snowCanvas');
+            if (!snowCanvas) return;
+            const sctx = snowCanvas.getContext('2d');
+            if (!sctx) return;
+
+            let sw = 0, sh = 0, flakes = [];
+
+            function makeFlake(randomY) {
+                const isCrystal = Math.random() < 0.2;
+                return {
+                    x: Math.random() * Math.max(sw, 320),
+                    y: randomY ? Math.random() * Math.max(sh, 320) : -12 - Math.random() * 40,
+                    r: isCrystal ? (4.2 + Math.random() * 3.2) : (1.5 + Math.random() * 2.5),
+                    speed: isCrystal ? (24 + Math.random() * 24) : (30 + Math.random() * 44),
+                    drift: (Math.random() - 0.5) * 14,
+                    swayAmp: 8 + Math.random() * 14,
+                    swayFreq: 0.6 + Math.random() * 0.9,
+                    phase: Math.random() * Math.PI * 2,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.8,
+                    alpha: isCrystal ? (0.58 + Math.random() * 0.26) : (0.52 + Math.random() * 0.36),
+                    crystal: isCrystal
+                };
+            }
+
+            function syncSnowSize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                sw = window.innerWidth || document.documentElement.clientWidth || 800;
+                sh = window.innerHeight || 600;
+                snowCanvas.width = Math.floor(sw * dpr);
+                snowCanvas.height = Math.floor(sh * dpr);
+                sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const targetCount = sw < 768 ? 28 : 56;
+                while (flakes.length < targetCount) flakes.push(makeFlake(true));
+                if (flakes.length > targetCount) flakes.length = targetCount;
+            }
+
+            function drawCrystal(x, y, r, angle, alpha) {
+                sctx.save();
+                sctx.translate(x, y);
+                sctx.rotate(angle);
+                sctx.strokeStyle = 'rgba(255, 255, 255, ' + alpha + ')';
+                sctx.shadowColor = 'rgba(125, 179, 213, 0.55)';
+                sctx.shadowBlur = 4;
+                sctx.lineWidth = 1.25;
+                sctx.lineCap = 'round';
+                for (let k = 0; k < 3; k++) {
+                    const a = (k * Math.PI) / 3;
+                    const dx = Math.cos(a) * r;
+                    const dy = Math.sin(a) * r;
+                    sctx.beginPath();
+                    sctx.moveTo(-dx, -dy);
+                    sctx.lineTo(dx, dy);
+                    sctx.stroke();
+                }
+                sctx.restore();
+            }
+
+            let lastTs = 0;
+            function tickSnow(ts) {
+                requestAnimationFrame(tickSnow);
+                if (document.hidden) {
+                    lastTs = ts;
+                    return;
+                }
+                const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+                lastTs = ts;
+                const sec = ts / 1000;
+
+                sctx.clearRect(0, 0, sw, sh);
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speed * dt;
+                    f.x += (f.drift + Math.sin(sec * f.swayFreq + f.phase) * f.swayAmp) * dt;
+                    f.angle += f.spin * dt;
+
+                    if (f.y > sh + 14) {
+                        flakes[i] = makeFlake(false);
+                        continue;
+                    }
+                    if (f.x < -14) f.x = sw + 12;
+                    else if (f.x > sw + 14) f.x = -12;
+
+                    if (f.crystal) {
+                        drawCrystal(f.x, f.y, f.r, f.angle, f.alpha);
+                    } else {
+                        sctx.save();
+                        sctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha + ')';
+                        sctx.shadowColor = 'rgba(125, 179, 213, 0.45)';
+                        sctx.shadowBlur = 4;
+                        sctx.beginPath();
+                        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        sctx.fill();
+                        sctx.restore();
+                    }
+                }
+            }
+
+            syncSnowSize();
+            window.addEventListener('resize', syncSnowSize);
+            requestAnimationFrame(tickSnow);
+        }
+
         // ── INIT ─────────────────────────────────────────────────
+        initSnowEffect();
         selectDevice(detectDefaultDevice());
         loadQuestionsJson();
     </script>
